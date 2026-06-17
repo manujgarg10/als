@@ -1,0 +1,89 @@
+# ALS Scout configuration. Copy to config.toml and fill in.
+# config.toml holds credentials and is git-ignored — never commit it.
+
+[filter]
+# A lead must contain one of these keywords (case-insensitive) to be surfaced.
+# Tuned for "RTX 3090 or better / 16GB+ VRAM" — deliberately omits 3060/3070/3080
+# and bare "rtx 30/40" so weaker cards don't generate noise. The workstation terms
+# (your #1 acquisition channel) are kept; they surface GPU-capable used workstations.
+keywords = [
+  "3090", "4080", "4090",           # consumer, 16GB+ VRAM, 3090-or-better
+  "a4000", "a4500", "a5000", "a6000", "rtx 6000", "quadro",  # NVIDIA pro cards, 16GB+
+  "threadripper",                   # HEDT workstation CPUs
+  "workstation", "precision", "thinkstation",  # generic classes — max recall (catches Precision 5820/7920)
+  "hp z4", "hp z6", "hp z8", "p620",  # high-end workstations NOT caught by the generic terms above
+]
+# Rationale: the risk here is missing an underpriced workstation whose listing never
+# says "3090". The generic + specific-model terms maximize recall on that class; the
+# ₹1.5L price filter and your own ping-review keep the noise manageable.
+# And, if a price is parseable from the text, it must be at or under this (INR).
+max_price_inr = 150000
+# Accessory/parts exclusion (checked against the listing TITLE): if the title contains
+# any of these, the lead is dropped even if a target keyword appears in its body. This
+# kills riser cards / cables / brackets that merely *mention* a workstation for
+# compatibility. Deliberately omits "fan"/"cooler"/"heatsink" (real GPU titles use them)
+# and substring-trap words like "mount"/"stand". Grow this list only from OBSERVED
+# false positives, not speculation.
+exclude = [
+  "riser", "adapter", "cable", "bracket", "thermal paste", "sticker",
+  "parts only", "for parts", "spare parts", "spares",
+]
+
+[telegram]
+# From https://my.telegram.org (API development tools). One-time.
+api_id = 0
+api_hash = ""
+session = "scout"          # telethon session file name (created on first run)
+limit = 50                 # messages scanned per group per run
+# Groups YOU have joined. Use @handles or t.me links. Join once; the scout reads them.
+# There is no canonical list — search Telegram for active Indian PC-hardware buy/sell
+# groups (e.g. "Indian Gaming Hardware Market", "PC Components Buy Sell India",
+# regional NCR hardware groups) and add the ones you join here.
+groups = []
+
+[telegram_bot]
+# A bot you create via @BotFather (separate from the read session above). One-time.
+# Get chat_id by messaging your bot once, then GET
+# https://api.telegram.org/bot<token>/getUpdates  (or message @userinfobot).
+token = ""
+chat_id = 0
+
+[techenclave]
+# Enthusiast forum (now on Discourse, not XenForo) — the strongest researched source for
+# the target class (RTX 3090/3090 Ti, workstations, enthusiast-to-enthusiast, often local
+# pickup). Monitored via the public "Classifieds" category RSS (no login needed), which
+# sidesteps the HTML anti-bot challenge. This URL is the page's own declared feed
+# (<link rel="alternate" type="application/rss+xml"> on the Classifieds category page).
+#
+# To widen the net you can add "https://techenclave.com/latest.rss" (all new topics) or
+# "https://techenclave.com/posts.rss" (all new posts), but the keyword filter then does
+# more work cutting non-classifieds noise. Start with the category feed.
+rss_urls = [
+  "https://techenclave.com/c/trading-post/classifieds/64.rss",
+]
+
+[reddit]
+# A "script" app from https://www.reddit.com/prefs/apps . Free, one-time.
+client_id = ""
+client_secret = ""
+user_agent = "als-scout/0.1 by /u/yourname"
+subreddits = ["bldph", "HardwareSwapIndia"]
+limit = 50
+
+[olx]
+# Best-effort marketplace control. OLX is anti-bot; if it stops returning results
+# it degrades to empty and the scout keeps working on the other sources.
+#
+# Seeded with national query URLs (these always resolve). For LOCAL PICKUP, scope
+# each to Delhi-NCR: open it in a browser, set your location (Delhi / Gurgaon /
+# Noida / Ghaziabad / Faridabad), and copy the resulting URL — it will contain a
+# city slug like ".../delhi_g4058659/q-rtx-3090". Replace the URLs below with those.
+# (Even national URLs work: each listing carries its location, so you can eyeball NCR.)
+search_urls = [
+  "https://www.olx.in/items/q-rtx-3090",
+  "https://www.olx.in/items/q-rtx-4090",
+  "https://www.olx.in/items/q-rtx-4080",
+  "https://www.olx.in/items/q-nvidia-rtx-a5000",
+  "https://www.olx.in/items/q-gaming-pc",
+  "https://www.olx.in/items/q-workstation",
+]

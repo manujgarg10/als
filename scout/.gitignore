@@ -1,0 +1,6 @@
+config.toml
+seen.sqlite
+*.session
+*.session-journal
+__pycache__/
+.venv/
